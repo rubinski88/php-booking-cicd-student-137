@@ -9,6 +9,8 @@ header('Cache-Control: no-store');
 try {
     $root = dirname(__DIR__);
     $db = bookingConnect(require $root . '/db.php');
+    $configFile = $root . '/db.php';
+    bookingRoomLabel(dirname(realpath($configFile) ?: $configFile));
     bookingList($db);
     $revision = trim((string) file_get_contents($root . '/REVISION'));
 

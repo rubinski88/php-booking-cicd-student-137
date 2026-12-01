@@ -9,7 +9,9 @@ $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
 $error = null;
 
 try {
-    $db = bookingConnect(require dirname(__DIR__) . '/db.php');
+    $configFile = dirname(__DIR__) . '/db.php';
+    $db = bookingConnect(require $configFile);
+    $room = bookingRoomLabel(dirname(realpath($configFile) ?: $configFile));
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $token = $_POST['csrf'] ?? null;
@@ -44,6 +46,7 @@ try {
 <meta charset="utf-8">
 <title>Бронирование занятий</title>
 <h1>Бронирование занятий</h1>
+<p><?= e($room) ?></p>
 <?php if ($error !== null): ?>
 <p><?= e($error) ?></p>
 <?php endif; ?>

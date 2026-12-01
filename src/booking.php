@@ -54,3 +54,18 @@ function bookingList(PDO $db): array
 
     return $statement->fetchAll();
 }
+
+function bookingRoomLabel(string $directory): string
+{
+    $file = $directory . '/room-label.txt';
+    if (!is_readable($file)) {
+        throw new RuntimeException('Room label file is missing or unreadable.');
+    }
+
+    $content = file_get_contents($file);
+    if ($content === false || trim($content) === '') {
+        throw new RuntimeException('Room label file is empty or unreadable.');
+    }
+
+    return trim($content);
+}
