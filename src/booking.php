@@ -25,15 +25,31 @@ function bookingConnect(array $config): PDO
     ]);
 }
 
-function bookingAdd(PDO $db, string $name): void
+function bookingComment(mixed $value): ?string
 {
-    $statement = $db->prepare('INSERT INTO bookings (participant) VALUES (:participant)');
-    $statement->execute(['participant' => $name]);
+    if (!is_string($value)) {
+        return null;
+    }
+
+    $comment = trim($value);
+    if (strlen($comment) > 160) {
+        throw new InvalidArgumentException('Сократите комментарий до 160 байт.');
+    }
+
+    return $comment === '' ? null : $comment;
+}
+
+function bookingAdd(PDO $db, string $name, ?string $comment = null): void
+{
+    $statement = $db->prepare(
+        'INSERT INTO bookings (participant, comment) VALUES (:participant, :comment)'
+    );
+    $statement->execute(['participant' => $name, 'comment' => $comment]);
 }
 
 function bookingList(PDO $db): array
 {
-    $statement = $db->prepare('SELECT id, participant FROM bookings ORDER BY id');
+    $statement = $db->prepare('SELECT id, participant, comment FROM bookings ORDER BY id');
     $statement->execute();
 
     return $statement->fetchAll();

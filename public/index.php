@@ -19,7 +19,11 @@ try {
         }
 
         try {
-            bookingAdd($db, bookingName($_POST['participant'] ?? null));
+            bookingAdd(
+                $db,
+                bookingName($_POST['participant'] ?? null),
+                bookingComment($_POST['comment'] ?? null),
+            );
             header('Location: /', true, 303);
             exit;
         } catch (InvalidArgumentException $exception) {
@@ -46,11 +50,17 @@ try {
 <form method="post">
     <input type="hidden" name="csrf" value="<?= e($_SESSION['csrf']) ?>">
     <label>Имя <input name="participant" required></label>
+    <label>Комментарий <input name="comment"></label>
     <button>Записаться</button>
 </form>
 <ul>
 <?php foreach ($bookings as $booking): ?>
-    <li><?= e($booking['id']) ?>. <?= e($booking['participant']) ?></li>
+<li>
+    <?= e($booking['id']) ?>. <?= e($booking['participant']) ?>
+    <?php if ($booking['comment'] !== null): ?>
+        <span><?= e($booking['comment']) ?></span>
+    <?php endif; ?>
+</li>
 <?php endforeach; ?>
 </ul>
 </html>

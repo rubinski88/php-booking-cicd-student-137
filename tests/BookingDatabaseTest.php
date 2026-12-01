@@ -17,9 +17,10 @@ final class BookingDatabaseTest extends TestCase
         $db->beginTransaction();
 
         try {
-            bookingAdd($db, "O'Neil");
+            bookingAdd($db, "O'Neil", 'Нужен коврик');
             $rows = bookingList($db);
-            self::assertContains("O'Neil", array_column($rows, 'participant'));
+            $comments = array_column($rows, 'comment', 'participant');
+            self::assertSame('Нужен коврик', $comments["O'Neil"] ?? null);
         } finally {
             $db->rollBack();
         }
