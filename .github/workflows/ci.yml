@@ -1,0 +1,28 @@
+name: Booking CI and staging
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Booking checks
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Get source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Install system packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y php-cli php-xml php-mbstring php-mysql composer unzip
+      - name: Install project dependencies
+        run: composer install --no-interaction
+      - name: Unit tests
+        run: |
+          mkdir -p reports
+          php vendor/bin/phpunit --log-junit reports/unit.xml tests/BookingNameTest.php
