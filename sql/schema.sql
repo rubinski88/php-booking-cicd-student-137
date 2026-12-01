@@ -1,4 +1,4 @@
 CREATE TABLE bookings (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    participant VARCHAR(120) NOT NULL
+    participant_old VARCHAR(120) NOT NULL
 );
