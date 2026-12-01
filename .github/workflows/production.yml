@@ -1,0 +1,43 @@
+name: Release booking to production
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Successful staging run ID
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  release:
+    name: Deploy and verify production
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-26.04
+    environment: production
+    concurrency:
+      group: booking-production
+      cancel-in-progress: false
+    steps:
+      - name: Get deployment client
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Download verified staging package
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.run_id }}
+        run: bash ops/fetch-staged-release.sh
+      - name: Connect to the isolated training lab
+        run: |
+          curl --fail --silent --show-error --location https://github.com/cloudflare/cloudflared/releases/download/2026.11.2/cloudflared-linux-amd64 --output cloudflared
+          printf '%s  %s\n' 56f13335143ec0e22772963290683a84a04114a35ec64cbc794a4d39ff9bb8cf cloudflared | sha256sum --check
+          sudo install -m 755 cloudflared /usr/local/bin/cloudflared
+      - name: Deploy and check
+        env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+        run: bash ops/send-release.sh incoming
