@@ -39,3 +39,11 @@ jobs:
         env:
           BOOKING_CI_PASSWORD: booking-ci-only
         run: php vendor/bin/phpunit --log-junit reports/integration.xml tests/BookingDatabaseTest.php
+      - name: Save PHPUnit reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: booking-test-reports
+          path: reports/*.xml
+          if-no-files-found: warn
+          overwrite: true
