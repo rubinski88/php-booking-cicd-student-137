@@ -54,7 +54,7 @@ try {
     <input type="hidden" name="csrf" value="<?= e($_SESSION['csrf']) ?>">
     <label>Имя <input name="participant" required></label>
     <label>Комментарий <input name="comment"></label>
-    <button>Записаться</button>
+    <button>Подтвердить запись</button>
 </form>
 <ul>
 <?php foreach ($bookings as $booking): ?>
