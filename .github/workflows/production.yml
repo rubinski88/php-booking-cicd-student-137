@@ -24,6 +24,10 @@ jobs:
     steps:
       - name: Get deployment client
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Install PHP CLI
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y php-cli
       - name: Download verified staging package
         env:
           GH_TOKEN: ${{ github.token }}
