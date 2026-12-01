@@ -1,2 +1,2 @@
-ALTER TABLE bookings
+ALTER TABLE bookings_missing
     ADD COLUMN IF NOT EXISTS comment VARCHAR(160) NULL;
