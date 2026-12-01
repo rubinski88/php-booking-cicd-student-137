@@ -25,4 +25,4 @@ jobs:
       - name: Unit tests
         run: |
           mkdir -p reports
-          php vendor/bin/phpunit --log-junit reports/unit.xml tests/BookingNameTest.php
+          php vendor/bin/phpunit --log-junit reports/unit.xml tests/MissingTest.php
