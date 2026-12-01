@@ -1,0 +1,6 @@
+/vendor/
+/db.php
+/REVISION
+/dist/
+/reports/
+.phpunit.result.cache
