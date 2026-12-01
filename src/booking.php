@@ -13,7 +13,7 @@ function bookingName(mixed $value): string
         throw new InvalidArgumentException('Введите имя длиной от 1 до 120 байт.');
     }
 
-    return $name;
+    return strtoupper($name);
 }
 
 function bookingConnect(array $config): PDO
