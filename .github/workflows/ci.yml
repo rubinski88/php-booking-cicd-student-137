@@ -35,6 +35,7 @@ jobs:
           sudo systemctl start mariadb
           sudo mariadb < sql/ci-database.sql
           sudo mariadb booking_ci_test < sql/schema.sql
+          sudo mariadb booking_ci_test < sql/migrations/001-add-comment.sql
       - name: Integration tests
         env:
           BOOKING_CI_PASSWORD: booking-ci-only
