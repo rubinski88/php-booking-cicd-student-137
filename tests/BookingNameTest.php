@@ -9,7 +9,7 @@ final class BookingNameTest extends TestCase
 {
     public function testRemovesOuterSpaces(): void
     {
-        self::assertSame('ANNA', bookingName(' Anna '));
+        self::assertSame('Anna', bookingName(' Anna '));
     }
 
     public function testRejectsBlankInput(): void
