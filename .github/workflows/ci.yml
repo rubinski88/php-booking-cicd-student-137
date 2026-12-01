@@ -75,3 +75,33 @@ jobs:
             dist/release.sha256
           if-no-files-found: error
           retention-days: 7
+
+  staging:
+    name: Deploy and verify staging
+    needs: package
+    runs-on: ubuntu-26.04
+    environment: staging
+    concurrency:
+      group: booking-staging
+      cancel-in-progress: false
+    steps:
+      - name: Get deployment client
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Get the packaged release
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: booking-release-${{ github.run_attempt }}
+          path: incoming
+      - name: Connect to the isolated training lab
+        run: |
+          curl --fail --silent --show-error --location https://github.com/cloudflare/cloudflared/releases/download/2026.11.2/cloudflared-linux-amd64 --output cloudflared
+          printf '%s  %s\n' 56f13335143ec0e22772963290683a84a04114a35ec64cbc794a4d39ff9bb8cf cloudflared | sha256sum --check
+          sudo install -m 755 cloudflared /usr/local/bin/cloudflared
+      - name: Deploy and check
+        env:
+          REVISION: ${{ github.sha }}
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+        run: bash ops/send-release.sh incoming
