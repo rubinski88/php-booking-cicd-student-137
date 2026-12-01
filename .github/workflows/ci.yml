@@ -26,3 +26,16 @@ jobs:
         run: |
           mkdir -p reports
           php vendor/bin/phpunit --log-junit reports/unit.xml tests/BookingNameTest.php
+      - name: Prepare MariaDB
+        run: |
+          if systemctl is-active --quiet mysql; then
+            sudo systemctl stop mysql
+          fi
+          sudo apt-get install -y mariadb-server
+          sudo systemctl start mariadb
+          sudo mariadb < sql/ci-database.sql
+          sudo mariadb booking_ci_test < sql/schema.sql
+      - name: Integration tests
+        env:
+          BOOKING_CI_PASSWORD: booking-ci-only
+        run: php vendor/bin/phpunit --log-junit reports/integration.xml tests/BookingDatabaseTest.php
