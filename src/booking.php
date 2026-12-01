@@ -58,6 +58,9 @@ function bookingList(PDO $db): array
 function bookingRoomLabel(string $directory): string
 {
     $file = $directory . '/room-label.txt';
+    if (!file_exists($file)) {
+        return 'Зал не назначен';
+    }
     if (!is_readable($file)) {
         throw new RuntimeException('Room label file is missing or unreadable.');
     }

@@ -17,4 +17,15 @@ final class BookingNameTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         bookingName('   ');
     }
+    public function testUsesDefaultRoomLabelWhenFileIsAbsent(): void
+    {
+        $directory = sys_get_temp_dir() . '/booking-label-' . bin2hex(random_bytes(6));
+        mkdir($directory);
+
+        try {
+            self::assertSame('Зал не назначен', bookingRoomLabel($directory));
+        } finally {
+            rmdir($directory);
+        }
+    }
 }
